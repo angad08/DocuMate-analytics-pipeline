@@ -40,6 +40,9 @@
 				},
 				{
 					"name": "upsertApplicant"
+				},
+				{
+					"name": "assertApplicant"
 				}
 			],
 			"scriptLines": [
@@ -71,7 +74,7 @@
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> selectMHA",
 				"selectMHA alterRow(upsertIf(true())) ~> upsertMHA",
-				"ExcelSource select(mapColumn(",
+				"assertApplicant select(mapColumn(",
 				"          File_Number,",
 				"          Name,",
 				"          Sex,",
@@ -90,6 +93,8 @@
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> selectApplicant",
 				"selectApplicant alterRow(upsertIf(true())) ~> upsertApplicant",
+				"ExcelSource assert(expectTrue(!isNull(File_Number) && startsWith(File_Number, 'IND/MEL/'), false, 'ValidFileNo', null, iif(isNull(File_Number), 'File Number cannot be blank', iif(!startsWith(File_Number, 'IND/MEL/'), concat('Invalid File No: ', File_Number), 'OK'))),",
+				"     abort: true) ~> assertApplicant",
 				"upsertMHA sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
