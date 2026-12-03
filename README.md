@@ -79,28 +79,64 @@ Reconfigure storage, database connections and authentication for your environmen
 
 ## Quick start
 
-Install the dependencies:
+You need Python 3 and Git. The Mail Merge versions (`x`, `y`, `o`), PDF export
+and printing also need Microsoft Word on Windows.
+
+**1. Get the code and install the dependencies**
 
 ```bash
+git clone https://github.com/angad08/DocuMate-analytics-pipeline.git
+cd DocuMate-analytics-pipeline
 pip install -r requirements.txt
 ```
 
-Check the installation and list the available versions:
+**2. Create your settings file**
+
+Copy `config.env.example` to `config.env` and fill it in:
 
 ```bash
-python main.py --check
-python main.py --list
+copy config.env.example config.env     # Windows
+cp config.env.example config.env       # macOS / Linux
 ```
 
-Run the Excel-based production workflow:
+Every setting is explained in the file. You can leave all of them blank for a
+first try: DocuMate asks for the workbook, template and ID column when it starts.
+The database settings are only needed for `z` and `o`; see
+[Database setup](#database-setup). `config.env` is ignored by Git, so your
+values stay on your machine.
+
+**3. Check the setup**
 
 ```bash
-python main.py v3
+python main.py --check     # what DocuMate can find: folders, files, packages, settings
+python main.py --list      # the available versions
 ```
 
-Each run asks for the Excel file and Word template with a file picker, unless `DOCUMATE_EXCEL_PATH` and the template setting are set in `config.env`. The picker opens in the folder used last time, and those choices are kept in `files/last_run.json`, which is ignored by Git. The Excel versions are `v3`, `x` and `y`. The repository ships one worked sample, `files/data/SAMPLE_CASE_STUDY.xlsx` with `files/templates/SAMPLE_CASE_STUDY.docx`; birth-register workbooks and templates are not included. The Mail Merge versions (`x`, `y`, `o`) require Microsoft Word on Windows. Generated documents go to `files/output/`, which is intentionally ignored by Git.
+**4. Run the worked sample**
 
-Your own workbook needs a `Signing_Authority` column before a run will start; see [The Excel sheet](#the-excel-sheet).
+The repository ships one sample: `files/data/SAMPLE_CASE_STUDY.xlsx` with
+`files/templates/SAMPLE_CASE_STUDY.docx`, described in
+[`cases/sample_case_study.env`](cases/sample_case_study.env).
+
+```bash
+python main.py v3 sample_case_study
+```
+
+Generated documents go to `files/output/`, which is ignored by Git.
+
+**5. Run your own documents**
+
+```bash
+python main.py v3      # or x, y for Excel with Mail Merge; z, o for a database
+```
+
+Each run asks for the Excel file and Word template with a file picker, unless
+`DOCUMATE_EXCEL_PATH` and the template setting are set in `config.env`. The
+picker opens in the folder used last time, and those choices are kept in
+`files/last_run.json`, which is ignored by Git. Birth-register workbooks and
+templates are not included in the repository. A birth-register workbook needs a
+`Signing_Authority` column before a run will start; see
+[The birth register sheet](#the-birth-register-sheet).
 
 ### Running without Python
 
@@ -236,8 +272,9 @@ To change a version, edit [the version registry](versions/registry.py). To chang
 
 ## Database setup
 
-Z and O use Azure SQL or PostgreSQL, chosen by `DOCUMATE_DB_BACKEND`. Create the
-tables with the script for your database:
+Z and O use Azure SQL or PostgreSQL, chosen by `DOCUMATE_DB_BACKEND`.
+
+**1. Create the tables** with the script for your database:
 
 ```bash
 # Azure SQL (default)
@@ -247,7 +284,9 @@ sqlcmd -S YOUR_SERVER.database.windows.net -d YOUR_DB -U YOUR_USER -P YOUR_PASSW
 psql -h YOUR_HOST -U YOUR_USER -d YOUR_DB -f project/database_schema/DocuMate_Data_Schema.sql
 ```
 
-Enter the database connection values in `config.env`, the one settings file in the project folder. It is ignored by Git; never place passwords or connection credentials in source files.
+**2. Enter the connection details.** If you have not already, copy
+`config.env.example` to `config.env` and fill it in. These are the lines to
+change, in the file's Database section:
 
 ```text
 DOCUMATE_DB_BACKEND=azuresql
@@ -257,14 +296,21 @@ DOCUMATE_DB_USER=your-user
 DOCUMATE_DB_PASSWORD=your-password
 ```
 
-Leave `DOCUMATE_DB_PORT` unset and the backend's own port is used: 1433 for Azure
-SQL, 5432 for PostgreSQL. Azure SQL also needs Microsoft ODBC Driver 18 installed
-and your client IP allowed under the SQL server's Security -> Networking. Run
-`python main.py --check` to see what was picked up.
+`config.env` is ignored by Git; never place passwords or connection credentials
+in source files. Leave `DOCUMATE_DB_PORT` blank and the backend's own port is
+used: 1433 for Azure SQL, 5432 for PostgreSQL.
 
-Load records with `python -m tools.seed_database --insert --file YOUR_WORKBOOK.xlsx`;
-it writes to whichever backend is selected. The sample workbook it used by default
-is no longer in the repository, so pass `--file`.
+**3. Allow the connection.** Azure SQL needs Microsoft ODBC Driver 18 installed
+and your client IP allowed under the SQL server's Security -> Networking.
+
+**4. Check it.** Run `python main.py --check` to see what was picked up.
+
+**5. Load records** with
+`python -m tools.seed_database --insert --file YOUR_WORKBOOK.xlsx`; it writes to
+whichever backend is selected. The sample workbook it used by default is no
+longer in the repository, so pass `--file`.
+
+**6. Run** `python main.py z` or `python main.py o`.
 
 ## Any kind of document
 
