@@ -68,14 +68,14 @@ Definitions are stored in [`adf/`](adf/) through Data Factory's Git integration.
 
 | Definition | Purpose |
 | --- | --- |
-| [Pipeline](adf/pipeline/DocuMateADF.json) | Runs the mapping data flow |
-| [Data flow](adf/dataflow/DocumateDataFlow.json) | Selects columns and inserts or updates the two tables |
-| [Excel dataset](adf/dataset/Documate_Excel.json) | Reads the workbook from Blob Storage |
-| [Applicant dataset](adf/dataset/DS_Documate_DB.json) | Connects to the applicant table |
-| [MHA dataset](adf/dataset/DS_Documate_MHA.json) | Connects to the MHA table |
+| [Pipeline](adf/pipeline/PL_DocuMate_Load.json) | Runs the mapping data flow |
+| [Data flow](adf/dataflow/DF_DocuMate_Load.json) | Selects columns and inserts or updates the two tables |
+| [Excel dataset](adf/dataset/DS_DocuMate_Excel.json) | Reads the workbook from Blob Storage |
+| [Applicant dataset](adf/dataset/DS_DocuMate_Applicant.json) | Connects to the applicant table |
+| [MHA dataset](adf/dataset/DS_DocuMate_MHA.json) | Connects to the MHA table |
 | [Linked services](adf/linkedService/) | Blob Storage and Azure SQL connections |
 
-Reconfigure storage, database connections and authentication for your environment before running the pipeline. The repository also contains a self-hosted runtime definition for local-file access; the committed Excel source uses Blob Storage.
+Reconfigure storage, database connections and authentication for your environment before running the pipeline. Every connection runs on Azure's own integration runtime; no self-hosted runtime is needed.
 
 ## Quick start
 
