@@ -1,0 +1,16 @@
+{
+	"name": "documateADF",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "australiaeast",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "31c976e1-a86e-4a80-8be5-a172f0e24d0f",
+		"tenantId": "ee5f4c0c-feab-4218-8f09-c92b01ed3f73"
+	}
+}
