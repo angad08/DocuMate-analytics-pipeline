@@ -3,7 +3,7 @@
 Seven versions, built one after another. Each one answered a problem the
 previous one had. This is the long version of the story the README summarises.
 
-[Back to the README](../README.md)
+[Back to the README](../../README.md)
 
 ---
 
