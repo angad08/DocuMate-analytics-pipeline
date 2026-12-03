@@ -3,7 +3,7 @@
 How to build the two Word templates DocuMate fills. You only need this if you
 are changing the certificate layout or pointing DocuMate at a different form.
 
-[Back to the README](../README.md)
+[Back to the README](../../README.md)
 
 ---
 
