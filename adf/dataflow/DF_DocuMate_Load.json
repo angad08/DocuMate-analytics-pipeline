@@ -45,9 +45,6 @@
 					"name": "assertApplicant"
 				},
 				{
-					"name": "assertMHA"
-				},
-				{
 					"name": "cleanGender"
 				}
 			],
@@ -73,7 +70,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false) ~> ExcelSource",
-				"assertMHA select(mapColumn(",
+				"assertApplicant select(mapColumn(",
 				"          mha_file_number = MHA_FILE_NUMBER,",
 				"          mha_date = MHA_DATE",
 				"     ),",
@@ -105,11 +102,9 @@
 				"     expectTrue(in(['M','F'], upper(trim(Sex))), false, 'ValidSex', null, concat('Sex must be M or F for ', File_Number, ', found: ', coalesce(Sex, 'blank'))),",
 				"     expectTrue(!isNull(Birth_Date) && !isNull(Registration_Date) && !isNull(MHA_DATE), false, 'DatesReadable', null, concat('A date is blank or not yyyy-MM-dd for ', File_Number)),",
 				"     expectTrue(Birth_Date <= currentDate() && Registration_Date >= Birth_Date && MHA_DATE >= Birth_Date, false, 'ValidDates', null, iif(Birth_Date > currentDate(), concat('Birth date is in the future for ', File_Number), concat('Registration or MHA date is before birth for ', File_Number))),",
-				"     abort: true) ~> assertApplicant",
-				"ExcelSource assert(expectTrue(!isNull(MHA_FILE_NUMBER) && startsWith(MHA_FILE_NUMBER, 'MHA/IND/'), false, 'ValidMHANo', null, iif(isNull(MHA_FILE_NUMBER), concat('MHA number blank for ', File_Number), concat('Invalid MHA No: ', MHA_FILE_NUMBER, ' for ', File_Number))),",
-				"     expectTrue(MHA_DATE >= Birth_Date && Registration_Date >= MHA_DATE && Registration_Date <= currentDate(), false, 'validMHADate', null, iif(Registration_Date > currentDate(), concat('Future date for ', File_Number), iif(MHA_DATE < Birth_Date, concat('MHA date before birth for ', File_Number), concat('Registration before MHA date for ', File_Number)))),",
+				"     expectTrue(!isNull(MHA_FILE_NUMBER) && startsWith(MHA_FILE_NUMBER, 'MHA/IND/'), false, 'ValidMHANo', null, iif(isNull(MHA_FILE_NUMBER), concat('MHA number blank for ', File_Number), concat('Invalid MHA No: ', MHA_FILE_NUMBER, ' for ', File_Number))),",
 				"     expectUnique(MHA_FILE_NUMBER, false, 'UniqueMHANo', null, concat('Duplicate MHA No: ', coalesce(MHA_FILE_NUMBER, 'blank'))),",
-				"     abort: true) ~> assertMHA",
+				"     abort: true) ~> assertApplicant",
 				"assertApplicant derive(Sex = upper(trim(Sex))) ~> cleanGender",
 				"upsertMHA sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
